@@ -1,0 +1,10 @@
+{
+  "appId": "health.mediqueue.patient",
+  "appName": "MediQueue",
+  "webDir": "dist",
+  "plugins": {
+    "PushNotifications": {
+      "presentationOptions": ["badge", "sound", "alert"]
+    }
+  }
+}

@@ -1,0 +1,17 @@
+{
+	"appId": "health.mediqueue.patient",
+	"appName": "MediQueue",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "http"
+	},
+	"plugins": {
+		"PushNotifications": {
+			"presentationOptions": [
+				"badge",
+				"sound",
+				"alert"
+			]
+		}
+	}
+}

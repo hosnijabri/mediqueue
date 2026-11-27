@@ -1,0 +1,17 @@
+node_modules/
+dist/
+build/
+.env
+.env.*
+!.env.example
+!.env.mobile.example
+secrets/
+*firebase-adminsdk*.json
+*service-account*.json
+google-services.json
+backups/
+*.dump
+*.log
+.DS_Store
+Thumbs.db
+.claude/

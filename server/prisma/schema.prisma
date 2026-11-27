@@ -1,0 +1,498 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Consultation {
+  id          String      @id @db.Uuid
+  ticketId    String      @unique @db.Uuid
+  doctorId    String      @db.Uuid
+  startedAt   DateTime    @default(now())
+  completedAt DateTime?
+  createdAt   DateTime    @default(now())
+  Doctor      Doctor      @relation(fields: [doctorId], references: [id])
+  QueueTicket QueueTicket @relation(fields: [ticketId], references: [id])
+  Notes       ConsultationNote[]
+  Prescriptions PrescriptionItem[]
+  Feedback    Feedback?
+
+  @@index([doctorId, startedAt])
+}
+
+model Department {
+  id          String   @id @db.Uuid
+  name        String   @unique
+  description String?
+  icon        String?
+  color       String?
+  isActive    Boolean  @default(true)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime
+  Doctor      Doctor[]
+}
+
+model Doctor {
+  id            String         @id @db.Uuid
+  userId        String         @unique @db.Uuid
+  departmentId  String         @db.Uuid
+  specialty     String?
+  experience    Int?           @default(0)
+  description   String?
+  profileImage  String?
+  dailyCapacity Int?           @default(20)
+  isActive      Boolean        @default(true)
+  createdAt     DateTime       @default(now())
+  updatedAt     DateTime
+  Consultation  Consultation[]
+  Department    Department     @relation(fields: [departmentId], references: [id])
+  User          User           @relation(fields: [userId], references: [id])
+  QueueCounter  QueueCounter[]
+  QueueEvent    QueueEvent[]
+  QueueTicket   QueueTicket[]
+  Reservation   Reservation[]
+  DoctorSchedule          DoctorSchedule[]
+  DoctorScheduleException DoctorScheduleException[]
+
+  @@index([departmentId, isActive])
+}
+
+model Notification {
+  id        String           @id @db.Uuid
+  patientId String           @db.Uuid
+  type      NotificationType
+  message   String
+  readAt    DateTime?
+  createdAt DateTime         @default(now())
+  Patient   Patient          @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId, readAt, createdAt])
+}
+
+model Patient {
+  id           String         @id @db.Uuid
+  userId       String?        @unique @db.Uuid
+  fullName     String
+  phone        String?
+  lang         String         @default("en")
+  allergies    String?
+  createdAt    DateTime       @default(now())
+  updatedAt    DateTime
+  Notification Notification[]
+  DeviceToken  DeviceToken[]
+  User         User?          @relation(fields: [userId], references: [id])
+  QueueTicket  QueueTicket[]
+  Reservation  Reservation[]
+}
+
+model QueueCounter {
+  doctorId   String   @db.Uuid
+  serviceDay DateTime @db.Date
+  lastNumber Int      @default(0)
+  updatedAt  DateTime @default(now())
+  Doctor     Doctor   @relation(fields: [doctorId], references: [id])
+
+  @@id([doctorId, serviceDay])
+}
+
+model QueueEvent {
+  id            String         @id @db.Uuid
+  type          QueueEventType
+  doctorId      String         @db.Uuid
+  ticketId      String?        @db.Uuid
+  reservationId String?        @db.Uuid
+  actorUserId   String?        @db.Uuid
+  details       Json?
+  createdAt     DateTime       @default(now())
+  User          User?          @relation(fields: [actorUserId], references: [id])
+  Doctor        Doctor         @relation(fields: [doctorId], references: [id])
+  Reservation   Reservation?   @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+  QueueTicket   QueueTicket?   @relation(fields: [ticketId], references: [id], onDelete: Restrict)
+
+  @@index([doctorId, createdAt])
+  @@index([ticketId, createdAt])
+}
+
+model QueueTicket {
+  id                   String            @id @db.Uuid
+  doctorId             String            @db.Uuid
+  patientId            String            @db.Uuid
+  reservationId        String?           @unique @db.Uuid
+  priorityAssignedById String?           @db.Uuid
+  serviceDay           DateTime          @db.Date
+  ticketNumber         Int
+  source               QueueTicketSource
+  status               QueueTicketStatus @default(WAITING)
+  priority             QueuePriority     @default(STANDARD)
+  checkedInAt          DateTime          @default(now())
+  queueEnteredAt       DateTime          @default(now())
+  calledAt             DateTime?
+  completedAt          DateTime?
+  createdAt            DateTime          @default(now())
+  updatedAt            DateTime
+  Consultation         Consultation?
+  priorityReason       String?
+  QueueEvent           QueueEvent[]
+  Doctor               Doctor            @relation(fields: [doctorId], references: [id])
+  Patient              Patient           @relation(fields: [patientId], references: [id])
+  User                 User?             @relation(fields: [priorityAssignedById], references: [id])
+  Reservation          Reservation?      @relation(fields: [reservationId], references: [id], onDelete: Restrict)
+
+  @@unique([doctorId, serviceDay, ticketNumber])
+  @@index([doctorId, serviceDay, status, priority, checkedInAt])
+  @@index([patientId, createdAt])
+}
+
+model Reservation {
+  id          String            @id @db.Uuid
+  reference   String            @unique
+  patientId   String            @db.Uuid
+  doctorId    String            @db.Uuid
+  scheduledAt DateTime
+  status      ReservationStatus @default(BOOKED)
+  checkedInAt DateTime?
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime
+  QueueEvent  QueueEvent[]
+  QueueTicket QueueTicket?
+  Doctor      Doctor            @relation(fields: [doctorId], references: [id])
+  Patient     Patient           @relation(fields: [patientId], references: [id])
+
+  @@index([doctorId, scheduledAt, status])
+  @@index([patientId, createdAt])
+}
+
+model Session {
+  id        String    @id @db.Uuid
+  tokenHash String    @unique
+  userId    String    @db.Uuid
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+  User      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, expiresAt])
+}
+
+model User {
+  id                  String               @id @db.Uuid
+  email               String               @unique
+  passwordHash        String
+  fullName            String
+  role                UserRole             @default(PATIENT)
+  isActive            Boolean              @default(true)
+  lang                String               @default("en")
+  createdAt           DateTime             @default(now())
+  updatedAt           DateTime
+  Doctor              Doctor?
+  Patient             Patient?
+  QueueEvent          QueueEvent[]
+  QueueTicket         QueueTicket[]
+  Session             Session[]
+  ActivityLog         ActivityLog[]
+  SentMessages        Message[]            @relation("MessageSender")
+  ConversationMembers ConversationMember[]
+  StaffNotification   StaffNotification[]
+  ConsultationRequestsAsRequester ConsultationRequest[] @relation("ConsultationRequester")
+  ConsultationRequestsAsTarget    ConsultationRequest[] @relation("ConsultationTarget")
+}
+
+// ── Mobile app push tokens (FCM). One row per installed device, linked to the patient who linked a booking.
+model DeviceToken {
+  id        String   @id @db.Uuid
+  token     String   @unique
+  platform  String
+  lang      String   @default("en")
+  patientId String   @db.Uuid
+  createdAt DateTime @default(now())
+  Patient   Patient  @relation(fields: [patientId], references: [id], onDelete: Cascade)
+
+  @@index([patientId])
+}
+
+// ── Doctor Availability ─────────────────────────────────────────────────────
+// Weekly working hours: one range per weekday (0 = Sunday … 6 = Saturday), times "HH:MM".
+model DoctorSchedule {
+  id        String   @id @db.Uuid
+  doctorId  String   @db.Uuid
+  dayOfWeek Int
+  startTime String
+  endTime   String
+  updatedAt DateTime @default(now())
+  Doctor    Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, dayOfWeek])
+}
+
+// Date override: unavailable day (isAvailable=false) or custom hours for that date.
+model DoctorScheduleException {
+  id          String   @id @db.Uuid
+  doctorId    String   @db.Uuid
+  date        DateTime @db.Date
+  isAvailable Boolean  @default(false)
+  startTime   String?
+  endTime     String?
+  reason      String?
+  createdAt   DateTime @default(now())
+  Doctor      Doctor   @relation(fields: [doctorId], references: [id], onDelete: Cascade)
+
+  @@unique([doctorId, date])
+}
+
+// ── Admin Activity Logs ─────────────────────────────────────────────────────
+model ActivityLog {
+  id          String   @id @db.Uuid
+  action      String
+  entityType  String?
+  entityId    String?
+  actorUserId String   @db.Uuid
+  details     Json?
+  createdAt   DateTime @default(now())
+  Actor       User     @relation(fields: [actorUserId], references: [id])
+
+  @@index([actorUserId, createdAt])
+  @@index([entityType, entityId])
+}
+
+// ── Messaging / Communication ───────────────────────────────────────────────
+model Conversation {
+  id           String               @id @db.Uuid
+  type         ConversationType     @default(PRIVATE)
+  name         String?
+  departmentId String?              @db.Uuid
+  createdAt    DateTime             @default(now())
+  updatedAt    DateTime             @default(now())
+  Members      ConversationMember[]
+  Messages     Message[]
+  ConsultationRequest ConsultationRequest?
+}
+
+model ConversationMember {
+  id             String       @id @db.Uuid
+  conversationId String       @db.Uuid
+  userId         String       @db.Uuid
+  role           MemberRole   @default(MEMBER)
+  joinedAt       DateTime     @default(now())
+  lastReadAt     DateTime?
+  Conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  User           User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([conversationId, userId])
+  @@index([userId, conversationId])
+}
+
+model Message {
+  id             String       @id @db.Uuid
+  conversationId String       @db.Uuid
+  senderId       String       @db.Uuid
+  content        String
+  type           MessageType  @default(TEXT)
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime     @default(now())
+  Conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  Sender         User         @relation("MessageSender", fields: [senderId], references: [id])
+
+  @@index([conversationId, createdAt])
+}
+
+model ConsultationRequest {
+  id                   String                    @id @db.Uuid
+  requestingDoctorId   String                    @db.Uuid
+  targetDoctorId       String                    @db.Uuid
+  patientId            String?                   @db.Uuid
+  conversationId       String?                   @unique @db.Uuid
+  status               ConsultationStatus        @default(PENDING)
+  context              String?
+  createdAt            DateTime                  @default(now())
+  updatedAt            DateTime                  @default(now())
+  RequestingDoctor     User                      @relation("ConsultationRequester", fields: [requestingDoctorId], references: [id])
+  TargetDoctor         User                      @relation("ConsultationTarget", fields: [targetDoctorId], references: [id])
+  Conversation         Conversation?             @relation(fields: [conversationId], references: [id])
+
+  @@index([requestingDoctorId, createdAt])
+  @@index([targetDoctorId, status])
+}
+
+model StaffNotification {
+  id        String   @id @db.Uuid
+  userId    String   @db.Uuid
+  type      String
+  message   String
+  relatedId String?
+  isRead    Boolean  @default(false)
+  createdAt DateTime @default(now())
+  User      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, isRead, createdAt])
+}
+
+enum NotificationType {
+  RESERVATION_CONFIRMED
+  CHECK_IN_CONFIRMED
+  TURN_APPROACHING
+  PATIENT_CALLED
+  QUEUE_UPDATED
+}
+
+enum QueueEventType {
+  RESERVATION_CREATED
+  RESERVATION_CANCELLED
+  PATIENT_CHECKED_IN
+  WALK_IN_REGISTERED
+  TICKET_CALLED
+  CONSULTATION_STARTED
+  CONSULTATION_COMPLETED
+  TICKET_SKIPPED
+  TICKET_RETURNED_TO_QUEUE
+  PRIORITY_ASSIGNED
+  PRIORITY_REMOVED
+}
+
+enum QueuePriority {
+  STANDARD
+  STAFF_PRIORITY
+  URGENT
+}
+
+enum QueueTicketSource {
+  ONLINE_RESERVATION
+  WALK_IN
+}
+
+enum QueueTicketStatus {
+  WAITING
+  CALLED
+  IN_CONSULTATION
+  COMPLETED
+  SKIPPED
+  CANCELLED
+}
+
+enum ReservationStatus {
+  BOOKED
+  CHECKED_IN
+  CANCELLED
+  EXPIRED
+}
+
+enum UserRole {
+  PATIENT
+  RECEPTIONIST
+  DOCTOR
+  ADMIN
+}
+
+enum ConversationType {
+  PRIVATE
+  GROUP
+}
+
+enum MemberRole {
+  MEMBER
+  ADMIN
+}
+
+enum MessageType {
+  TEXT
+  FILE
+}
+
+enum ConsultationStatus {
+  PENDING
+  ACCEPTED
+  IN_PROGRESS
+  COMPLETED
+  REJECTED
+}
+
+// ── Consultation notes (doctor-only; ADMIN never reads them) ────────────────
+model ConsultationNote {
+  id             String       @id @db.Uuid
+  consultationId String       @db.Uuid
+  authorUserId   String       @db.Uuid
+  patientId      String       @db.Uuid
+  body           String
+  createdAt      DateTime     @default(now())
+  updatedAt      DateTime
+  deletedAt      DateTime?
+  Consultation   Consultation @relation(fields: [consultationId], references: [id])
+
+  @@index([consultationId])
+  @@index([patientId, createdAt])
+}
+
+// The treating doctor explicitly shares one patient's notes with another doctor.
+model NoteAccessGrant {
+  id              String    @id @db.Uuid
+  patientId       String    @db.Uuid
+  granteeUserId   String    @db.Uuid
+  grantedByUserId String    @db.Uuid
+  createdAt       DateTime  @default(now())
+  revokedAt       DateTime?
+
+  @@index([granteeUserId, patientId])
+}
+
+model NoteAuditLog {
+  id          String   @id @db.Uuid
+  noteId      String?  @db.Uuid
+  patientId   String   @db.Uuid
+  actorUserId String   @db.Uuid
+  action      String   // VIEW | CREATE | EDIT | DELETE | GRANT | REVOKE | DENIED
+  createdAt   DateTime @default(now())
+
+  @@index([patientId, createdAt])
+}
+
+// One rating per completed consultation.
+model Feedback {
+  id                 String       @id @db.Uuid
+  consultationId     String       @unique @db.Uuid
+  patientId          String       @db.Uuid
+  doctorId           String       @db.Uuid
+  consultationRating Int
+  waitingRating      Int
+  comment            String?
+  createdAt          DateTime     @default(now())
+  Consultation       Consultation @relation(fields: [consultationId], references: [id])
+
+  @@index([doctorId, createdAt])
+}
+
+// Clinic medication list kept by the doctors. "Removing" one sets isActive=false so old prescriptions keep their names.
+model Medication {
+  id              String             @id @db.Uuid
+  name            String
+  form            String?            // tablet, capsule, syrup, injection, cream...
+  strength        String?            // e.g. "500 mg"
+  isActive        Boolean            @default(true)
+  createdByUserId String             @db.Uuid
+  createdAt       DateTime           @default(now())
+  Items           PrescriptionItem[]
+
+  @@index([isActive, name])
+}
+
+// One medication a doctor prescribes during a consultation. The name is copied so the record survives catalog changes.
+model PrescriptionItem {
+  id             String       @id @db.Uuid
+  consultationId String       @db.Uuid
+  patientId      String       @db.Uuid
+  authorUserId   String       @db.Uuid
+  medicationId   String?      @db.Uuid
+  medicationName String
+  dosage         String?
+  frequency      String?
+  duration       String?
+  instructions   String?
+  createdAt      DateTime     @default(now())
+  deletedAt      DateTime?
+  Consultation   Consultation @relation(fields: [consultationId], references: [id])
+  Medication     Medication?  @relation(fields: [medicationId], references: [id], onDelete: SetNull)
+
+  @@index([consultationId])
+  @@index([patientId, createdAt])
+}

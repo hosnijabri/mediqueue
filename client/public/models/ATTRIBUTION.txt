@@ -1,0 +1,12 @@
+The *.glb / *.json files in this folder are modified derivatives of Z-Anatomy.
+
+Z-Anatomy (https://www.z-anatomy.com, https://github.com/Z-Anatomy/Models-of-human-anatomy)
+Licensed under Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0).
+Z-Anatomy is itself built on BodyParts3D, (c) The Database Center for Life Science, CC BY-SA 2.1 Japan,
+and includes cranial-nerve work by the University of Dundee (CC BY 4.0).
+
+Changes: selected structures were exported per system (muscular, skeleton, nervous, organs), curves converted to meshes,
+polygon counts reduced, parts re-coloured in the viewer, and the files compressed (EXT_meshopt_compression / KHR_mesh_quantization).
+Excluded: parts that Z-Anatomy marks as non-commercial (inner ear, kidney), eyes, labels and reference geometry.
+These derivative files are shared under the same license (CC BY-SA 4.0).
+Not verified: licenses of a few third-party brain components Z-Anatomy credits (e.g. Brainder / University of Washington white matter) - confirm before commercial launch.

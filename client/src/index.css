@@ -1,0 +1,186 @@
+/* ── MediQueue Global Styles ────────────────────────────────── */
+
+/* 1. Google Font — must come FIRST before any other rules */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+
+/* 2. Import Tailwind CSS (v4 syntax — single import does everything) */
+@import "tailwindcss";
+
+/* 3. Custom CSS variables — our brand design tokens */
+@theme {
+  /* Brand colors */
+  --color-teal-primary: #0d9488;
+  --color-teal-dark:    #0f766e;
+  --color-teal-light:   #ccfbf1;
+  --color-blue-accent:  #38bdf8;
+  --color-blue-light:   #e0f2fe;
+
+  /* Neutral palette */
+  --color-text-primary:   #111827;
+  --color-text-secondary: #6b7280;
+  --color-text-muted:     #9ca3af;
+  --color-border:         #e5e7eb;
+  --color-bg-soft:        #f9fafb;
+
+  /* Status colors */
+  --color-success: #16a34a;
+  --color-warning: #d97706;
+  --color-danger:  #dc2626;
+  --color-info:    #2563eb;
+
+  /* Typography */
+  --font-sans: 'Inter', 'Segoe UI', system-ui, sans-serif;
+
+  /* Border radius */
+  --radius-card: 0.75rem;
+  --radius-btn:  0.5rem;
+}
+
+/* 4. Base resets */
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  font-family: var(--font-sans);
+  color: var(--color-text-primary);
+  background-color: var(--color-bg-soft);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+
+/* 5. RTL support for Arabic */
+[dir="rtl"] {
+  font-family: 'Segoe UI', 'Tajawal', sans-serif;
+}
+
+/* 6. Scrollbar styling */
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: #f1f5f9; }
+::-webkit-scrollbar-thumb { background: #94a3b8; border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: #64748b; }
+
+/* 7. Utility classes */
+.text-balance { text-wrap: balance; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+
+/* 8. Animation utilities */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(20px); }
+  to   { opacity: 1; transform: translateY(0);    }
+}
+
+@keyframes pulse-ring {
+  0%   { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0.4); }
+  70%  { transform: scale(1);    box-shadow: 0 0 0 10px rgba(13, 148, 136, 0); }
+  100% { transform: scale(0.95); box-shadow: 0 0 0 0 rgba(13, 148, 136, 0); }
+}
+
+.animate-fade-in-up { animation: fadeInUp 0.5s ease-out forwards; }
+.animate-pulse-ring  { animation: pulse-ring 2s infinite; }
+
+@keyframes fadein { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* ── Dashboard design system (admin panel, consultations, schedule) ───────────────────────────────
+   Tokens live on `.cp[data-theme]`. The pages keep their Tailwind classes; the rules below map the neutral and
+   semantic utilities they already use onto the tokens, so every page follows one palette, radius and focus style. */
+.cp {
+  --cp-radius-card: 12px; --cp-radius-input: 8px;
+  color: var(--cp-text); background: var(--cp-bg); font-feature-settings: 'cv11', 'ss01';
+}
+.cp[data-theme=dark] {
+  --cp-bg: #0A1517; --cp-side: #0E1C1F; --cp-card: #122529; --cp-elev: #17302F; --cp-line: #1F3A3C;
+  --cp-primary: #14B8A6; --cp-on-primary: #04201D; --cp-primary-text: #5EEAD4; --cp-primary-soft: rgba(20,184,166,.14);
+  --cp-text: #F1F7F6; --cp-secondary: #9DB5B3; --cp-muted: #6C8785; --cp-shadow: none;
+  --ok: #16A34A; --ok-text: #4ADE80; --warn: #F59E0B; --warn-text: #FBBF24; --err: #EF4444; --err-text: #F87171; --info: #0EA5E9; --info-text: #38BDF8;
+  --cp-c1: #14B8A6; --cp-c2: #0EA5E9; --cp-c3: #F59E0B; --cp-c4: #8BA3A1; --cp-c5: #5EEAD4; --cp-c6: #7DD3FC;
+  color-scheme: dark;
+}
+/* light = the public site's look: teal-600 brand, white cards, soft gray page */
+.cp[data-theme=light] {
+  --cp-bg: #F9FAFB; --cp-side: #FFFFFF; --cp-card: #FFFFFF; --cp-elev: #F3F4F6; --cp-line: #E5E7EB;
+  --cp-primary: #0D9488; --cp-on-primary: #FFFFFF; --cp-primary-text: #0F766E; --cp-primary-soft: #F0FDFA;
+  --cp-text: #111827; --cp-secondary: #6B7280; --cp-muted: #9CA3AF; --cp-shadow: 0 1px 2px rgba(17,24,39,.05);
+  --ok: #16A34A; --ok-text: #15803D; --warn: #F59E0B; --warn-text: #B45309; --err: #EF4444; --err-text: #B91C1C; --info: #0EA5E9; --info-text: #0369A1;
+  --cp-c1: #0D9488; --cp-c2: #0EA5E9; --cp-c3: #F59E0B; --cp-c4: #9CA3AF; --cp-c5: #5EEAD4; --cp-c6: #7DD3FC;
+  color-scheme: light;
+}
+/* neutrals */
+.cp .bg-white { background: var(--cp-card); }
+.cp :is(.bg-gray-50, .hover\:bg-gray-50:hover) { background: var(--cp-elev); }
+.cp :is(.bg-gray-100, .hover\:bg-gray-100:hover, .bg-gray-200) { background: color-mix(in srgb, var(--cp-text) 8%, transparent); }
+.cp :is(.text-gray-900, .text-gray-800, .text-gray-700, .text-black) { color: var(--cp-text); }
+.cp :is(.text-gray-600, .text-gray-500) { color: var(--cp-secondary); }
+.cp :is(.text-gray-400, .text-gray-300) { color: var(--cp-muted); }
+.cp :is(.hover\:text-gray-900:hover, .hover\:text-gray-600:hover, .hover\:text-gray-700:hover) { color: var(--cp-text); }
+.cp :is(.border-gray-100, .border-gray-200, .border-gray-300, .border-t, .border-b, .border, .border-e) { border-color: var(--cp-line); }
+.cp :is(.divide-y, .divide-x, .divide-gray-100, .divide-gray-200) > :not(:last-child) { border-color: var(--cp-line); }
+.cp :is(.shadow-sm, .shadow, .shadow-md, .shadow-lg, .shadow-xl) { box-shadow: var(--cp-shadow); }
+.cp .rounded-2xl { border-radius: var(--cp-radius-card); }
+.cp .rounded-xl { border-radius: 10px; }
+.cp .rounded-lg { border-radius: var(--cp-radius-input); }
+/* semantic tints (one rule per meaning, never decorative) */
+.cp :is(.bg-green-50, .bg-green-100, .bg-emerald-50, .bg-emerald-100) { background: color-mix(in srgb, var(--ok) 14%, transparent); }
+.cp :is(.text-green-600, .text-green-700, .text-green-800, .text-green-900, .text-emerald-600, .text-emerald-700) { color: var(--ok-text); }
+.cp :is(.bg-amber-50, .bg-amber-100, .bg-orange-50, .bg-orange-100, .bg-yellow-50, .bg-yellow-100) { background: color-mix(in srgb, var(--warn) 15%, transparent); }
+.cp :is(.text-amber-600, .text-amber-700, .text-amber-800, .text-amber-900, .text-orange-600, .text-orange-700, .text-yellow-600, .text-yellow-700, .text-yellow-800) { color: var(--warn-text); }
+.cp :is(.bg-red-50, .bg-red-100, .bg-rose-50) { background: color-mix(in srgb, var(--err) 13%, transparent); }
+.cp :is(.text-red-500, .text-red-600, .text-red-700, .text-red-800, .text-rose-600) { color: var(--err-text); }
+.cp :is(.bg-blue-50, .bg-blue-100, .bg-sky-50, .bg-sky-100) { background: color-mix(in srgb, var(--info) 13%, transparent); }
+.cp :is(.text-blue-600, .text-blue-700, .text-blue-800, .text-sky-600, .text-sky-700) { color: var(--info-text); }
+.cp :is(.bg-teal-50, .bg-teal-100) { background: var(--cp-primary-soft); }
+.cp :is(.text-teal-600, .text-teal-700, .text-teal-800, .text-teal-900) { color: var(--cp-primary-text); }
+.cp :is(.bg-purple-50, .bg-purple-100, .bg-violet-50, .bg-violet-100, .bg-indigo-50, .bg-indigo-100) { background: var(--cp-elev); }
+.cp :is(.text-purple-600, .text-purple-700, .text-violet-600, .text-violet-700, .text-violet-800, .text-indigo-600, .text-indigo-700, .text-indigo-900) { color: var(--cp-secondary); }
+.cp :is([class*="border-teal-"], [class*="border-green-"], [class*="border-emerald-"], [class*="border-blue-"], [class*="border-sky-"], [class*="border-red-"], [class*="border-amber-"], [class*="border-orange-"], [class*="border-violet-"], [class*="border-purple-"]) { border-color: var(--cp-line); }
+.cp :is(.hover\:bg-teal-50:hover, .hover\:bg-teal-100:hover, .hover\:bg-red-50:hover, .hover\:bg-green-50:hover, .hover\:bg-blue-50:hover) { background: var(--cp-elev); }
+/* primary actions */
+.cp :is(.bg-teal-600, .bg-teal-700, .bg-green-600, .bg-green-700, .bg-emerald-600) { background: var(--cp-primary); color: var(--cp-on-primary); }
+.cp :is(.bg-teal-600, .bg-teal-700, .bg-green-600, .bg-green-700, .bg-emerald-600) :is(.text-white) { color: var(--cp-on-primary); }
+.cp :is(.hover\:bg-teal-700:hover, .hover\:bg-green-700:hover) { background: var(--cp-primary); filter: brightness(.92); }
+.cp :is(.bg-red-500, .bg-red-600) { background: var(--err); color: #fff; }
+/* forms, tables, focus, motion */
+.cp :is(input, select, textarea):not([type=checkbox], [type=radio], [type=range]) { background: var(--cp-card); border-color: var(--cp-line); color: var(--cp-text); border-radius: var(--cp-radius-input); }
+.cp ::placeholder { color: var(--cp-muted); }
+.cp :is(input, select, textarea):focus { outline: 2px solid var(--cp-primary); outline-offset: 0; border-color: transparent; }
+.cp option { background: var(--cp-card); color: var(--cp-text); }
+.cp thead { background: var(--cp-elev); }
+.cp tbody tr { transition: background-color .15s; }
+.cp tbody tr:hover { background: var(--cp-elev); }
+.cp :is(button, a, [role=button], summary):focus-visible { outline: 2px solid var(--cp-primary); outline-offset: 2px; }
+.cp :is(button, a, input, select, textarea) { transition: background-color .15s ease, color .15s ease, border-color .15s ease, box-shadow .15s ease, opacity .15s ease; }
+.cp .fixed.inset-0.z-50 > .relative { animation: cp-pop .18s ease-out; }
+@keyframes cp-pop { from { opacity: 0; transform: translateY(6px) scale(.98); } to { opacity: 1; transform: none; } }
+@media (prefers-reduced-motion: reduce) { .cp *, .cp *::before, .cp *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; } }
+/* charts follow the tokens */
+.cp .recharts-text, .cp .recharts-legend-item-text { fill: var(--cp-secondary) !important; color: var(--cp-secondary) !important; }
+.cp .recharts-cartesian-grid line { stroke: var(--cp-line); }
+.cp .recharts-default-tooltip { background: var(--cp-card) !important; border-color: var(--cp-line) !important; }
+
+/* ── Printable prescription: on paper only the sheet is printed ── */
+.rx-portal { position: fixed; inset: 0; z-index: 70; background: #e5e7eb; overflow: auto; color: #111827; color-scheme: light; }
+@media print {
+  #root { display: none !important; }
+  .rx-portal { position: static; background: #fff; overflow: visible; }
+  .rx-toolbar { display: none !important; }
+  @page { size: A4; margin: 16mm; }
+}
+
+/* ── Doctor queue: patient cards react to the mouse, the open patient is clearly marked ── */
+.cp .qcard { cursor: pointer; transition: border-color .15s, background-color .15s, box-shadow .15s, transform .15s; }
+.cp .qcard:hover { border-color: var(--cp-primary); background: var(--cp-elev); box-shadow: 0 6px 18px color-mix(in srgb, var(--cp-primary) 22%, transparent); transform: translateY(-1px); }
+.cp .qcard[data-selected="true"] { border-color: var(--cp-primary); background: var(--cp-primary-soft); box-shadow: 0 0 0 2px var(--cp-primary); }
+.cp .qcard .qopen { opacity: 0; transition: opacity .15s; }
+.cp .qcard:hover .qopen, .cp .qcard[data-selected="true"] .qopen { opacity: 1; color: var(--cp-primary-text); }
+@media (prefers-reduced-motion: reduce) { .cp .qcard, .cp .qcard:hover { transition: none; transform: none; } }
+/* Section headings (Waiting / Finished): coloured dot + count pill; Finished is a real toggle button */
+.cp .qhead { display: flex; width: 100%; align-items: center; gap: .5rem; min-height: 36px; padding: .25rem .625rem; border-radius: .75rem; border: 1px solid var(--cp-line); background: var(--cp-card); color: var(--cp-text); font-size: .75rem; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; }
+.cp button.qhead { cursor: pointer; transition: border-color .15s, background-color .15s; }
+.cp button.qhead:hover { border-color: var(--cp-primary); background: var(--cp-elev); }
+.cp .qhead .qdot { width: .5rem; height: .5rem; border-radius: 9999px; background: var(--dot, var(--cp-muted)); }
+.cp .qhead .qcount { margin-inline-start: auto; min-width: 1.5rem; padding: 0 .5rem; border-radius: 9999px; text-align: center; background: color-mix(in srgb, var(--dot, var(--cp-muted)) 18%, transparent); color: var(--cp-text); }
